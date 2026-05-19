@@ -34,7 +34,7 @@
         <jwt.version>0.12.5</jwt.version>
         <springdoc.version>2.3.0</springdoc.version>
         <rocketmq.version>2.2.0</rocketmq.version>
-        <mysql.version>8.0.33</mysql.version>
+        <mysql.version>8.2.0</mysql.version>
         <lombok.version>1.18.30</lombok.version>
     </properties>
 
