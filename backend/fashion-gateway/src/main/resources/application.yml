@@ -1,0 +1,101 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: fashion-gateway
+
+  # 引入公共配置
+  profiles:
+    include: common
+
+  # 服务特有配置
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        - id: fashion-user
+          uri: lb://fashion-user
+          predicates:
+            - Path=/api/v1/auth/**
+          filters:
+            - StripPrefix=1
+            - name: RequestRateLimiter
+              args:
+                redis-rate-limiter.replenishRate: 100
+                redis-rate-limiter.burstCapacity: 200
+
+        - id: fashion-quiz
+          uri: lb://fashion-quiz
+          predicates:
+            - Path=/api/v1/quiz/**
+          filters:
+            - StripPrefix=1
+
+        - id: fashion-ai
+          uri: lb://fashion-ai
+          predicates:
+            - Path=/api/v1/ai/**
+          filters:
+            - StripPrefix=1
+
+        - id: fashion-order
+          uri: lb://fashion-order
+          predicates:
+            - Path=/api/v1/subscription/**
+          filters:
+            - StripPrefix=1
+
+        - id: fashion-notification
+          uri: lb://fashion-notification
+          predicates:
+            - Path=/api/v1/notifications/**
+          filters:
+            - StripPrefix=1
+
+      globalcors:
+        cors-configurations:
+          '[/**]':
+            allowed-origin-patterns: "*"
+            allowed-methods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+            allowed-headers: "*"
+            allow-credentials: true
+            max-age: 3600
+
+  data:
+    redis:
+      database: 0
+
+jwt:
+  excluded-paths:
+    - /api/v1/auth/register
+    - /api/v1/auth/login
+    - /swagger-ui/**
+    - /v3/api-docs/**
+
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        failureRateThreshold: 50
+        waitDurationInOpenState: 10s
+        permittedNumberOfCallsInHalfOpenState: 5
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+    instances:
+      fashion-user:
+        baseConfig: default
+      fashion-ai:
+        baseConfig: default
+
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG

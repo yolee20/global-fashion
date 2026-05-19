@@ -1,0 +1,51 @@
+server:
+  port: 8083
+
+spring:
+  application:
+    name: fashion-ai
+
+  # 引入公共配置
+  profiles:
+    include: common
+
+  # 服务特有配置
+  data:
+    redis:
+      database: 2
+
+  rocketmq:
+    producer:
+      group: ai-producer-group
+
+  # Spring AI配置（服务特有）
+  ai:
+    openai:
+      api-key: ${OPENAI_API_KEY:your-api-key}
+      base-url: ${OPENAI_BASE_URL:https://api.openai.com}
+      chat:
+        options:
+          model: gpt-4o
+          temperature: 0.7
+      image:
+        options:
+          model: dall-e-3
+
+  # Dubbo配置
+  dubbo:
+    scan:
+      base-packages: com.fashion.ai.service.impl
+
+mybatis-plus:
+  type-aliases-package: com.fashion.ai.entity
+
+# 默认数据源设置
+dynamic:
+  datasource:
+    default: ai
+
+# 文件上传配置（服务特有）
+file:
+  upload:
+    path: ${FILE_UPLOAD_PATH:./uploads}
+    max-size: 10MB

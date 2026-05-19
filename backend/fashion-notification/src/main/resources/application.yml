@@ -1,0 +1,49 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: fashion-notification
+
+  # 引入公共配置
+  profiles:
+    include: common
+
+  # 服务特有配置
+  data:
+    redis:
+      database: 4
+
+  rocketmq:
+    producer:
+      group: notification-producer-group
+
+  # 邮件配置（服务特有）
+  mail:
+    host: ${MAIL_HOST:smtp.gmail.com}
+    port: ${MAIL_PORT:587}
+    username: ${MAIL_USERNAME:noreply@fashion-app.com}
+    password: ${MAIL_PASSWORD:}
+    properties:
+      mail:
+        smtp:
+          auth: true
+          starttls:
+            enable: true
+
+  # Dubbo配置
+  dubbo:
+    scan:
+      base-packages: com.fashion.notification.service.impl
+
+mybatis-plus:
+  type-aliases-package: com.fashion.notification.entity
+
+# 默认数据源设置
+dynamic:
+  datasource:
+    default: notification
+
+logging:
+  level:
+    com.fashion.notification: DEBUG

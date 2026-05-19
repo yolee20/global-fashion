@@ -1,0 +1,40 @@
+server:
+  port: 8082
+
+spring:
+  application:
+    name: fashion-quiz
+
+  # 引入公共配置
+  profiles:
+    include: common
+
+  # 服务特有配置
+  data:
+    redis:
+      database: 1
+
+  rocketmq:
+    producer:
+      group: quiz-producer-group
+
+  # Dubbo配置
+  dubbo:
+    scan:
+      base-packages: com.fashion.quiz.service.impl
+
+mybatis-plus:
+  type-aliases-package: com.fashion.quiz.entity
+
+# 默认数据源设置
+dynamic:
+  datasource:
+    default: quiz
+
+jwt:
+  excluded-paths:
+    - /api/v1/quiz/health
+
+logging:
+  level:
+    com.fashion.quiz: DEBUG
